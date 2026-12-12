@@ -2,7 +2,7 @@
 
 A local web dashboard for Ubuntu/Linux host telemetry. It uses FastAPI for the HTTP API, psutil for operating-system metrics, and a lightweight browser dashboard with Chart.js.
 
-![Full dashboard](screenshots/shot1_dashboard_full.png)
+![Full dashboard](screenshots/Full_Dashboard.png)
 
 ## Screenshots
 
@@ -10,19 +10,19 @@ A local web dashboard for Ubuntu/Linux host telemetry. It uses FastAPI for the H
 
 The complete monitoring view: live metric cards (CPU, memory, disk, uptime), network throughput, thermal sensors, and the top-processes table.
 
-![Full dashboard](screenshots/shot1_dashboard_full.png)
+![Full dashboard](screenshots/Full_Dashboard.png)
 
 ### Metric cards
 
 CPU utilization, memory usage, root disk summary, and system uptime with live meters and 30-point Chart.js history sparklines.
 
-![Metric cards](screenshots/shot2_metric_cards.png)
+![Metric cards](screenshots/Metric_Cards.png)
 
 ### Top processes
 
 Processes currently visible to the user, sortable by CPU or memory.
 
-![Top processes](screenshots/shot3_processes.png)
+![Top processes](screenshots/Processes.png)
 
 > Note: the screenshots were captured with mock telemetry data (`hostname: prod-web-01`) rendered from the actual dashboard UI.
 
