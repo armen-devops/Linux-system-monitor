@@ -2,6 +2,30 @@
 
 A local web dashboard for Ubuntu/Linux host telemetry. It uses FastAPI for the HTTP API, psutil for operating-system metrics, and a lightweight browser dashboard with Chart.js.
 
+![Full dashboard](screenshots/shot1_dashboard_full.png)
+
+## Screenshots
+
+### Full dashboard
+
+The complete monitoring view: live metric cards (CPU, memory, disk, uptime), network throughput, thermal sensors, and the top-processes table.
+
+![Full dashboard](screenshots/shot1_dashboard_full.png)
+
+### Metric cards
+
+CPU utilization, memory usage, root disk summary, and system uptime with live meters and 30-point Chart.js history sparklines.
+
+![Metric cards](screenshots/shot2_metric_cards.png)
+
+### Top processes
+
+Processes currently visible to the user, sortable by CPU or memory.
+
+![Top processes](screenshots/shot3_processes.png)
+
+> Note: the screenshots were captured with mock telemetry data (`hostname: prod-web-01`) rendered from the actual dashboard UI.
+
 ## Features
 
 - CPU utilization, per-logical-CPU values, core counts, frequency, and load averages
@@ -121,6 +145,10 @@ linux-system-monitor/
 ├── .gitignore
 ├── monitor.service
 ├── README.md
+├── screenshots/
+│   ├── shot1_dashboard_full.png
+│   ├── shot2_metric_cards.png
+│   └── shot3_processes.png
 ├── templates/
 │   └── index.html
 └── static/
