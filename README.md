@@ -52,7 +52,6 @@ sudo apt update
 sudo apt install -y python3 python3-venv python3-pip
 mkdir -p ~/projects
 cd ~/projects
-# Extract linux-system-monitor.zip here, then:
 cd linux-system-monitor
 python3 -m venv .venv
 source .venv/bin/activate
