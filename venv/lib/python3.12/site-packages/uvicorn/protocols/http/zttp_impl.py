@@ -3,6 +3,9 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import logging
+import math
+import random
+import time
 from collections.abc import Callable
 from typing import Any, Literal
 from urllib.parse import unquote
@@ -20,7 +23,7 @@ from uvicorn._types import (
 )
 from uvicorn.config import Config
 from uvicorn.logging import TRACE_LOG_LEVEL
-from uvicorn.protocols.http.flow_control import HIGH_WATER_LIMIT, FlowControl, service_unavailable
+from uvicorn.protocols.http.flow_control import CLOSE_HEADER, HIGH_WATER_LIMIT, FlowControl, service_unavailable
 from uvicorn.protocols.utils import get_client_addr, get_local_addr, get_path_with_query_string, get_remote_addr, is_ssl
 from uvicorn.server import ServerState
 
@@ -52,6 +55,10 @@ class ZttpProtocol(asyncio.Protocol):
         # Timeouts
         self.timeout_keep_alive_task: asyncio.TimerHandle | None = None
         self.timeout_keep_alive = config.timeout_keep_alive
+        self.deadline = math.inf
+        if config.limit_connection_max_age is not None:
+            # Up to 10% early, so connections opened together do not all reconnect together.
+            self.deadline = time.monotonic() + config.limit_connection_max_age * random.uniform(0.9, 1)
 
         # Shared server state
         self.server_state = server_state
@@ -199,6 +206,7 @@ class ZttpProtocol(asyncio.Protocol):
                     expect_100_continue=event.expect_continue,
                     on_response=self.on_response_complete,
                 )
+                self.cycle.keep_alive = time.monotonic() < self.deadline
                 if event.end_stream:
                     self.cycle.more_body = False
                     self.cycle.message_event.set()
@@ -433,9 +441,12 @@ class RequestResponseCycle:
 
             has_content_length = False
             has_transfer_encoding = False
+            has_connection_close = False
             for name, value in headers:
                 name = name.lower()
-                if name == b"content-length":
+                if name == b"connection":
+                    has_connection_close |= b"close" in [token.lower().strip() for token in value.split(b",")]
+                elif name == b"content-length":
                     has_content_length = True
                     self.expected_content_length = int(value.decode())
                 elif name == b"transfer-encoding":
@@ -451,6 +462,9 @@ class RequestResponseCycle:
                 headers = [(name, value) for name, value in headers if name.lower() != b"content-length"]
                 has_content_length = False
                 self.expected_content_length = 0
+
+            if not self.keep_alive and not has_connection_close:
+                headers = headers + [CLOSE_HEADER]
 
             # zttp refuses to frame the body unless the response declares
             # Content-Length or Transfer-Encoding, so add chunked encoding
